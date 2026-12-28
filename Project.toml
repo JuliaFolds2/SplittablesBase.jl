@@ -1,7 +1,7 @@
 name = "SplittablesBase"
 uuid = "171d559e-b47b-412a-8079-5efa626c420e"
 authors = ["Takafumi Arakaki <aka.tkf@gmail.com>"]
-version = "0.1.16-DEV"
+version = "0.1.16"
 
 [deps]
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
