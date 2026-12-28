@@ -1,3 +1,5 @@
+using ..SplittablesBase: halve, amount
+
 # Load docstring from markdown files:
 for (name, path) in [:test_ordered => joinpath(@__DIR__, "test_ordered.md")]
     try
@@ -82,33 +84,6 @@ function recursive_vcat(data, _len, recursions, limit, err)
     )
 end
 
-function test_recursive_halving(x)
-    @debug "Testing _recursive halving_: $(getlabel(x))"
-    @testset "recursive halving" begin
-        if Base.IteratorSize(getdata(x)) isa Union{Base.HasLength,Base.HasShape}
-            @test isequal(recursive_vcat(getdata(x), length), vec(collect(getdata(x))))
-        end
-        @test isequal(recursive_vcat(getdata(x)), vec(collect(getdata(x))))
-    end
-end
-
-function test_ordered(examples)
-    @testset "$(getlabel(x))" for x in enumerate(examples)
-        @debug "Testing `vcat`: $(getlabel(x))"
-        @testset "vcat" begin
-            data = getdata(x)
-            left, right = halve(getdata(x))
-            @test isequal(
-                vcat(vec(collect(left)), vec(collect(right))),
-                vec(collect(getdata(x))),
-            )
-        end
-        test_recursive_halving(x)
-    end
-end
-
-@deprecate test test_ordered false
-
 function countmap(xs)
     counts = Dict{Any,Int}()
     for x in xs
@@ -117,23 +92,44 @@ function countmap(xs)
     return counts
 end
 
+# The actual implementations are in ext/SplittablesTestingExt.jl.
+# SplittablesTesting v0.1.0 aliases the public wrappers below at load time,
+# so keep these wrappers stable and load Test only when they are called.
+function _test_recursive_halving end
+function _test_ordered end
+function _test_unordered end
+
+const _TEST_PKGID = Base.PkgId(
+    Base.UUID("8dfed614-e22c-5e08-85e1-65c5234f0b40"),
+    "Test",
+)
+
+function _load_testing_extension()
+    Base.require(_TEST_PKGID)
+    return nothing
+end
+
+function test_recursive_halving(x)
+    _load_testing_extension()
+    return Base.invokelatest(_test_recursive_halving, x)
+end
+
+function test_ordered(examples)
+    _load_testing_extension()
+    return Base.invokelatest(_test_ordered, examples)
+end
+
+@deprecate test test_ordered false
+
 """
+    SplittablesBase.Testing.test_unordered(examples)
     SplittablesTesting.test_unordered(examples)
 
-See [`test_ordered`](@ref Main.SplittablesTesting.test_ordered).
+See [`test_ordered`](@ref SplittablesBase.Testing.test_ordered).
 """
 function test_unordered(examples)
-    @testset "$(getlabel(x))" for x in enumerate(examples)
-        @testset "concatenation" begin
-            data = getdata(x)
-            left, right = halve(getdata(x))
-            @test isequal(
-                countmap(collect(data)),
-                merge(+, countmap(collect(left)), countmap(collect(right))),
-            )
-        end
-        test_recursive_halving(x)
-    end
+    _load_testing_extension()
+    return Base.invokelatest(_test_unordered, examples)
 end
 
 const _PUBLIC_API = [

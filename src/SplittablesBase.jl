@@ -11,8 +11,6 @@ include("implementations.jl")
 end  # module
 
 module Testing
-using Test: @test, @testset
-using ..SplittablesBase: amount, halve
 include("testing.jl")
 end  # module
 
