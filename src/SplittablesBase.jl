@@ -11,12 +11,7 @@ include("implementations.jl")
 end  # module
 
 module Testing
-    include("testing.jl")
-    if !isdefined(Base,:get_extension)
-        include("../ext/SplittablesTestingExt.jl")
-    end
-end
-
-
+include("testing.jl")
+end  # module
 
 end # module

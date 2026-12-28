@@ -7,4 +7,8 @@ using Test
     include(file)
 end
 
+@testset "extension" begin
+    include("extension.jl")
+end
+
 end  # module

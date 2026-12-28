@@ -92,18 +92,45 @@ function countmap(xs)
     return counts
 end
 
-#the actual implementations are in ext/SplittablesTestingExt.jl
-function test_recursive_halving end
-function test_ordered end
+# The actual implementations are in ext/SplittablesTestingExt.jl.
+# SplittablesTesting v0.1.0 aliases the public wrappers below at load time,
+# so keep these wrappers stable and load Test only when they are called.
+function _test_recursive_halving end
+function _test_ordered end
+function _test_unordered end
+
+const _TEST_PKGID = Base.PkgId(
+    Base.UUID("8dfed614-e22c-5e08-85e1-65c5234f0b40"),
+    "Test",
+)
+
+function _load_testing_extension()
+    Base.require(_TEST_PKGID)
+    return nothing
+end
+
+function test_recursive_halving(x)
+    _load_testing_extension()
+    return Base.invokelatest(_test_recursive_halving, x)
+end
+
+function test_ordered(examples)
+    _load_testing_extension()
+    return Base.invokelatest(_test_ordered, examples)
+end
 
 @deprecate test test_ordered false
 
 """
+    SplittablesBase.Testing.test_unordered(examples)
     SplittablesTesting.test_unordered(examples)
 
-See [`test_ordered`](@ref Main.SplittablesTesting.test_ordered).
+See [`test_ordered`](@ref SplittablesBase.Testing.test_ordered).
 """
-function test_unordered end
+function test_unordered(examples)
+    _load_testing_extension()
+    return Base.invokelatest(_test_unordered, examples)
+end
 
 const _PUBLIC_API = [
     # A list of public APIs to be picked by SplittablesTesting.jl
