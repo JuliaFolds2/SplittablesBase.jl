@@ -282,7 +282,11 @@ function halve(product::Iterators.ProductIterator)
     else
         left, right = halve(product.iterators[i])
     end
-    return (@set(product.iterators[i] = left), @set(product.iterators[i] = right))
+    iterators = product.iterators
+    return (
+        Iterators.ProductIterator(Base.setindex(iterators, left, i)),
+        Iterators.ProductIterator(Base.setindex(iterators, right, i)),
+    )
 end
 
 function shape(xs::Iterators.PartitionIterator)
